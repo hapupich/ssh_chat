@@ -1,0 +1,56 @@
+# SSH CHAT — hardened sshd configuration.
+#
+# Every connection is forced into the messenger. No shell, no forwarding,
+# no file transfer. Host keys live on a persistent volume so the server
+# fingerprint survives container rebuilds.
+
+Port 2222
+AddressFamily any
+ListenAddress 0.0.0.0
+ListenAddress ::
+
+HostKey /etc/ssh/keys/ssh_host_ed25519_key
+HostKey /etc/ssh/keys/ssh_host_rsa_key
+
+PidFile /run/sshd.pid
+LogLevel VERBOSE
+
+# --- Who may connect -------------------------------------------------
+# Only the dedicated app account. Its password is empty, so the SSH
+# "none" authentication succeeds and clients drop straight into the app.
+AllowUsers chat
+PermitRootLogin no
+PasswordAuthentication yes
+PermitEmptyPasswords yes
+PubkeyAuthentication yes
+KbdInteractiveAuthentication no
+UsePAM no
+MaxAuthTries 4
+LoginGraceTime 30
+
+# --- The messenger IS the shell --------------------------------------
+ForceCommand /app/docker/run_messenger.sh
+PermitTTY yes
+
+# --- Kill every other SSH capability ---------------------------------
+DisableForwarding yes
+AllowTcpForwarding no
+AllowAgentForwarding no
+AllowStreamLocalForwarding no
+X11Forwarding no
+PermitTunnel no
+GatewayPorts no
+PermitUserEnvironment no
+PermitUserRC no
+
+# No SFTP / SCP.
+# (no Subsystem line on purpose)
+
+# --- Session hygiene --------------------------------------------------
+PrintMotd no
+PrintLastLog no
+Banner none
+ClientAliveInterval 30
+ClientAliveCountMax 4
+MaxSessions 4
+MaxStartups 30:50:100

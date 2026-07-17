@@ -1,0 +1,10 @@
+# Optional: key-based entry with a per-key forced command.
+#
+# If you prefer to disable empty-password entry entirely, set
+# `PermitEmptyPasswords no` and `PasswordAuthentication no` in sshd_config
+# and give each visitor a line in ~chat/.ssh/authorized_keys instead.
+# The options below neutralise every SSH capability except the messenger,
+# even if the global ForceCommand were ever removed.
+
+command="/app/docker/run_messenger.sh",no-agent-forwarding,no-port-forwarding,no-X11-forwarding,no-user-rc ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIExampleExampleExampleExampleExampleExampl user@laptop
+command="/app/docker/run_messenger.sh",no-agent-forwarding,no-port-forwarding,no-X11-forwarding,no-user-rc ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQExampleExampleExampleExample= friend@desktop

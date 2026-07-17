@@ -1,0 +1,24 @@
+# systemd unit for the dockerized SSH CHAT stack.
+#
+# Install:
+#   sudo cp deploy/ssh-chat.service /etc/systemd/system/ssh-chat.service
+#   # adjust WorkingDirectory to wherever you cloned the repo
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now ssh-chat
+
+[Unit]
+Description=SSH CHAT terminal messenger (docker compose)
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+WorkingDirectory=/opt/ssh-chat
+ExecStart=/usr/bin/docker compose -f docker/docker-compose.yml --env-file .env up -d --build
+ExecStop=/usr/bin/docker compose -f docker/docker-compose.yml --env-file .env down
+TimeoutStartSec=600
+
+[Install]
+WantedBy=multi-user.target

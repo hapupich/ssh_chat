@@ -1,0 +1,27 @@
+# Bare-metal alternative: run the messenger under the HOST's OpenSSH
+# instead of the container's, using a Match block so only the "chat"
+# account is forced into the app while normal admin SSH keeps working.
+#
+# Append to /etc/ssh/sshd_config (then: sudo systemctl reload sshd):
+
+Match User chat
+    ForceCommand /opt/ssh-chat/docker/run_messenger.sh
+    PermitTTY yes
+    DisableForwarding yes
+    X11Forwarding no
+    AllowTcpForwarding no
+    AllowAgentForwarding no
+    PermitTunnel no
+    PermitUserRC no
+    PasswordAuthentication yes
+    PermitEmptyPasswords yes
+
+# Create the account (no usable shell needed, sshd runs the ForceCommand
+# through /bin/sh):
+#   sudo useradd --create-home --shell /bin/sh chat
+#   sudo passwd -d chat        # empty password => no SSH password prompt
+#
+# Prepare the env snapshot the wrapper sources:
+#   sudo mkdir -p /etc/messenger
+#   sudo cp /opt/ssh-chat/.env /etc/messenger/env
+#   sudo chown root:chat /etc/messenger/env && sudo chmod 640 /etc/messenger/env
